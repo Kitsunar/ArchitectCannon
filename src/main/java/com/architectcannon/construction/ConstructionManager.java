@@ -39,6 +39,11 @@ public class ConstructionManager {
         }
     }
 
+    public void stopConstruction() {
+        constructionPlan = null;
+        status = ConstructionStatus.IDLE;
+    }
+
     public void failConstruction() {
         status = ConstructionStatus.ERROR;
     }

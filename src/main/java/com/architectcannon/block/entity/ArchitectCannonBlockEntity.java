@@ -2,15 +2,21 @@ package com.architectcannon.block.entity;
 
 import com.architectcannon.construction.*;
 
+import com.architectcannon.item.ModItems;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import com.architectcannon.construction.ConstructionStatus;
 
-public class ArchitectCannonBlockEntity extends BlockEntity {
+public class ArchitectCannonBlockEntity extends BlockEntity implements Container {
 
     public enum CannonStatus {
         IDLE,
@@ -27,7 +33,14 @@ public class ArchitectCannonBlockEntity extends BlockEntity {
 
     private String schematicId = "";
 
-    // Gestionnaire temporaire du moteur de construction.
+    private final SimpleContainer inventory = new SimpleContainer(3) {
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            ArchitectCannonBlockEntity.this.setChanged();
+        }
+    };
+
     private final ConstructionManager constructionManager =
             new ConstructionManager();
 
@@ -50,6 +63,10 @@ public class ArchitectCannonBlockEntity extends BlockEntity {
         output.putString("Status", status.name());
         output.putLong("CompletedBlocks", completedBlocks);
         output.putString("SchematicId", schematicId);
+
+        inventory.storeAsItemList(
+                output.list("Inventory", ItemStack.CODEC)
+        );
     }
 
     @Override
@@ -70,11 +87,12 @@ public class ArchitectCannonBlockEntity extends BlockEntity {
         );
 
         schematicId = input.getStringOr("SchematicId", "");
+
+        inventory.fromItemList(
+                input.listOrEmpty("Inventory", ItemStack.CODEC)
+        );
     }
 
-    /**
-     * Démarre la structure de test à côté du canon.
-     */
     public boolean startTestConstruction(Level level) {
         ConstructionPlan plan =
                 testConstructionFactory.create(level, worldPosition);
@@ -96,20 +114,38 @@ public class ArchitectCannonBlockEntity extends BlockEntity {
         return true;
     }
 
-    /**
-     * Appelé par le ticker serveur.
-     */
+    public void pauseConstruction() {
+        constructionManager.pauseConstruction();
+        updateCannonStatus();
+        setChanged();
+    }
+
+    public void resumeConstruction() {
+        constructionManager.resumeConstruction();
+        updateCannonStatus();
+        setChanged();
+    }
+
+    public void stopConstruction() {
+        constructionManager.stopConstruction();
+
+        status = CannonStatus.IDLE;
+        completedBlocks = 0;
+        tickCounter = 0;
+
+        setChanged();
+    }
+
     public void tickConstruction(Level level) {
         if (level.isClientSide()) {
             return;
         }
 
         if (constructionManager.getStatus()
-                != com.architectcannon.construction.ConstructionStatus.BUILDING) {
+                != ConstructionStatus.BUILDING) {
             return;
         }
 
-        // Laisser un petit délai entre chaque bloc pour visualiser la construction.
         tickCounter++;
 
         if (tickCounter < 4) {
@@ -140,7 +176,6 @@ public class ArchitectCannonBlockEntity extends BlockEntity {
 
         BlockPos target = placement.getPosition();
 
-        // Nouvelle vérification pour éviter d'écraser un bloc posé entre-temps.
         if (!level.getBlockState(target).isAir()) {
             placement.setStatus(PlacementStatus.BLOCKED);
             constructionManager.failConstruction();
@@ -158,6 +193,7 @@ public class ArchitectCannonBlockEntity extends BlockEntity {
         if (placed) {
             plan.markPlacementAsPlaced(placement);
             completedBlocks = plan.getPlacedBlocks();
+
             constructionManager.updateProgress();
             updateCannonStatus();
         } else {
@@ -198,12 +234,87 @@ public class ArchitectCannonBlockEntity extends BlockEntity {
         return completedBlocks;
     }
 
+    public long getTotalBlocks() {
+        ConstructionPlan plan = constructionManager.getConstructionPlan();
+
+        return plan == null ? 0 : plan.getTotalBlocks();
+    }
+
     public String getSchematicId() {
         return schematicId;
     }
 
     public ConstructionManager getConstructionManager() {
         return constructionManager;
+    }
+
+    public Container getInventory() {
+        return this;
+    }
+
+    // Inventaire du canon
+
+    @Override
+    public int getContainerSize() {
+        return inventory.getContainerSize();
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return inventory.isEmpty();
+    }
+
+    @Override
+    public ItemStack getItem(int slot) {
+        return inventory.getItem(slot);
+    }
+
+    @Override
+    public ItemStack removeItem(int slot, int amount) {
+        return inventory.removeItem(slot, amount);
+    }
+
+    @Override
+    public ItemStack removeItemNoUpdate(int slot) {
+        ItemStack result = inventory.removeItemNoUpdate(slot);
+        setChanged();
+        return result;
+    }
+
+    @Override
+    public void setItem(int slot, ItemStack stack) {
+        inventory.setItem(slot, stack);
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return switch (slot) {
+            case 0 -> stack.is(ModItems.SHEMAS_UPLOAD.get());
+            case 1 -> stack.is(ModItems.CLIP_BOARD.get());
+            case 2 -> stack.is(Items.GUNPOWDER);
+            default -> false;
+        };
+    }
+
+    @Override
+    public int getMaxStackSize() {
+        return 64;
+    }
+
+    @Override
+    public void clearContent() {
+        inventory.clearContent();
+        setChanged();
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return Container.stillValidBlockEntity(this, player);
+    }
+
+    @Override
+    public void setChanged() {
+        super.setChanged();
     }
 
     public void setStatus(CannonStatus status) {

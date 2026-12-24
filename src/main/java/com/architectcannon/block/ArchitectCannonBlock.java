@@ -2,13 +2,14 @@ package com.architectcannon.block;
 
 import com.architectcannon.block.entity.ArchitectCannonBlockEntity;
 import com.architectcannon.block.entity.ModBlockEntities;
+import com.architectcannon.menu.ArchitectCannonMenu;
 
 import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -19,9 +20,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-
-import com.architectcannon.construction.ConstructionManager;
-import com.architectcannon.construction.ConstructionStatus;
 
 public class ArchitectCannonBlock extends BaseEntityBlock {
 
@@ -85,47 +83,19 @@ public class ArchitectCannonBlock extends BaseEntityBlock {
             return InteractionResult.PASS;
         }
 
-        ConstructionManager manager = cannon.getConstructionManager();
-        ConstructionStatus constructionStatus = manager.getStatus();
-
-        if (constructionStatus == ConstructionStatus.BUILDING) {
-            player.sendSystemMessage(
-                    Component.literal(
-                            "Architect Cannon : construction en cours — "
-                                    + cannon.getCompletedBlocks()
-                                    + " blocs placés."
-                    )
-            );
-            return InteractionResult.SUCCESS;
-        }
-
-        if (constructionStatus == ConstructionStatus.COMPLETED) {
-            player.sendSystemMessage(
-                    Component.literal(
-                            "Architect Cannon : construction terminée — "
-                                    + cannon.getCompletedBlocks()
-                                    + " blocs placés."
-                    )
-            );
-            return InteractionResult.SUCCESS;
-        }
-
-        boolean started = cannon.startTestConstruction(level);
-
-        if (started) {
-            player.sendSystemMessage(
-                    Component.literal(
-                            "Architect Cannon : construction de test démarrée !"
-                    )
-            );
-        } else {
-            player.sendSystemMessage(
-                    Component.literal(
-                            "Architect Cannon : impossible de construire ici. "
-                                    + "Vérifie l'espace à côté du canon."
-                    )
-            );
-        }
+        player.openMenu(
+                new SimpleMenuProvider(
+                        (containerId, inventory, user) ->
+                                new ArchitectCannonMenu(
+                                        containerId,
+                                        inventory,
+                                        cannon,
+                                        pos
+                                ),
+                        Component.literal("Architect Cannon")
+                ),
+                buffer -> buffer.writeBlockPos(pos)
+        );
 
         return InteractionResult.SUCCESS;
     }

@@ -14,6 +14,8 @@ import com.architectcannon.item.ModItems;
 
 import com.architectcannon.block.entity.ModBlockEntities;
 
+import com.architectcannon.menu.ModMenuTypes;
+
 @Mod(ExampleMod.MODID)
 public class ExampleMod {
 
@@ -30,6 +32,8 @@ public class ExampleMod {
         ModItems.CREATIVE_MODE_TABS.register(modEventBus);
 
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
+
+        ModMenuTypes.MENUS.register(modEventBus);
 
         LOGGER.info("Architect Cannon est chargé !");
     }
