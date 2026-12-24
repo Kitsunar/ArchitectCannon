@@ -17,6 +17,7 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.resources.Identifier;
 
 public class ArchitectCannonMenu extends AbstractContainerMenu {
 
@@ -25,7 +26,7 @@ public class ArchitectCannonMenu extends AbstractContainerMenu {
     private final ArchitectCannonBlockEntity cannon;
     private final ContainerData data;
 
-    // Constructeur utilisé côté client.
+    // Constructeur client
     public ArchitectCannonMenu(
             int containerId,
             Inventory playerInventory,
@@ -42,7 +43,7 @@ public class ArchitectCannonMenu extends AbstractContainerMenu {
         );
     }
 
-    // Constructeur utilisé côté serveur.
+    // Constructeur serveur
     public ArchitectCannonMenu(
             int containerId,
             Inventory playerInventory,
@@ -78,8 +79,8 @@ public class ArchitectCannonMenu extends AbstractContainerMenu {
         this.cannon = cannon;
         this.data = data;
 
-        // 0 : Shemas Upload
-        addSlot(new Slot(container, 0, 36, 42) {
+        // SLOT 1 : SCHEMA
+        addSlot(new Slot(container, 0, 42, 36) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(ModItems.SHEMAS_UPLOAD.get());
@@ -91,8 +92,8 @@ public class ArchitectCannonMenu extends AbstractContainerMenu {
             }
         });
 
-        // 1 : Clip Board
-        addSlot(new Slot(container, 1, 142, 42) {
+        // SLOT 2 : CLIP BOARD
+        addSlot(new Slot(container, 1, 142, 36) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(ModItems.CLIP_BOARD.get());
@@ -104,8 +105,8 @@ public class ArchitectCannonMenu extends AbstractContainerMenu {
             }
         });
 
-        // 2 : Gunpowder
-        addSlot(new Slot(container, 2, 250, 42) {
+        // SLOT 3 : GUNPOWDER
+        addSlot(new Slot(container, 2, 242, 36) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(Items.GUNPOWDER);
@@ -114,8 +115,15 @@ public class ArchitectCannonMenu extends AbstractContainerMenu {
 
         addDataSlots(data);
 
-        // Inventaire principal et barre rapide du joueur.
-        addStandardInventorySlots(playerInventory, 8, 120);
+        // Inventaire du joueur
+        // 3 rangées + barre rapide
+        addStandardInventorySlots(playerInventory, 69, 163);
+        // Applique le fond de slot vanilla à tout l'inventaire du joueur.
+        for (int i = 3; i < slots.size(); i++) {
+            slots.get(i).setBackground(
+                    Identifier.withDefaultNamespace("container/slot")
+            );
+        }
     }
 
     private static ContainerData createData(
@@ -140,7 +148,7 @@ public class ArchitectCannonMenu extends AbstractContainerMenu {
 
             @Override
             public void set(int index, int value) {
-                // Les valeurs sont calculées par le serveur.
+                // Calculé par le serveur
             }
 
             @Override

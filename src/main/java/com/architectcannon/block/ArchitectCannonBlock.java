@@ -83,19 +83,18 @@ public class ArchitectCannonBlock extends BaseEntityBlock {
             return InteractionResult.PASS;
         }
 
-        player.openMenu(
-                new SimpleMenuProvider(
-                        (containerId, inventory, user) ->
-                                new ArchitectCannonMenu(
-                                        containerId,
-                                        inventory,
-                                        cannon,
-                                        pos
-                                ),
-                        Component.literal("Architect Cannon")
-                ),
-                buffer -> buffer.writeBlockPos(pos)
+        SimpleMenuProvider menuProvider = new SimpleMenuProvider(
+                (containerId, inventory, user) ->
+                        new ArchitectCannonMenu(
+                                containerId,
+                                inventory,
+                                cannon,
+                                pos
+                        ),
+                Component.literal("Architect Cannon")
         );
+
+        player.openMenu(menuProvider, pos);
 
         return InteractionResult.SUCCESS;
     }
