@@ -1,0 +1,36 @@
+
+package com.architectcannon;
+
+import com.mojang.logging.LogUtils;
+import org.slf4j.Logger;
+
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+
+import com.architectcannon.block.ModBlocks;
+import com.architectcannon.item.ModItems;
+
+import com.architectcannon.block.entity.ModBlockEntities;
+
+@Mod(ExampleMod.MODID)
+public class ExampleMod {
+
+    public static final String MODID = "architectcannon";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public ExampleMod(IEventBus modEventBus, ModContainer modContainer) {
+
+        // Enregistrement de la configuration du mod
+        modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+
+        ModBlocks.BLOCKS.register(modEventBus);
+        ModItems.ITEMS.register(modEventBus);
+        ModItems.CREATIVE_MODE_TABS.register(modEventBus);
+
+        ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
+
+        LOGGER.info("Architect Cannon est chargé !");
+    }
+}

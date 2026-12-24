@@ -1,0 +1,15 @@
+
+{
+  "itemGroup.architectcannon": "Architect Cannon",
+  "block.architectcannon.architect_cannon": "Architect Cannon",
+  "block.architectcannon.example_block": "Example Block",
+  "item.architectcannon.example_item": "Example Item",
+
+  "architectcannon.configuration.title": "Architect Cannon Configs",
+  "architectcannon.configuration.section.architectcannon.common.toml": "Architect Cannon Configs",
+  "architectcannon.configuration.section.architectcannon.common.toml.title": "Architect Cannon Configs",
+  "architectcannon.configuration.items": "Item List",
+  "architectcannon.configuration.logDirtBlock": "Log Dirt Block",
+  "architectcannon.configuration.magicNumberIntroduction": "Magic Number Text",
+  "architectcannon.configuration.magicNumber": "Magic Number"
+}
